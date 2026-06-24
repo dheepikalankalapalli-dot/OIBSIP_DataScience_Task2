@@ -1,0 +1,79 @@
+# Unemployment Analysis with Python
+# Oasis Infobyte Internship Task 2
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load dataset
+df = pd.read_csv("unemployment.csv")
+
+# Display first rows
+print(df.head())
+
+# Dataset information
+print(df.info())
+
+# Check missing values
+print(df.isnull().sum())
+
+# Cleaning column names
+df.columns = df.columns.str.strip()
+
+# Convert Date column
+df['Date'] = pd.to_datetime(df['Date'], dayfirst=True)
+
+# Unemployment rate analysis
+print(df.describe())
+
+# Overall unemployment trend
+plt.figure(figsize=(12,6))
+sns.lineplot(
+    x="Date",
+    y="Estimated Unemployment Rate (%)",
+    data=df
+)
+
+plt.title("Unemployment Rate Over Time")
+plt.xlabel("Date")
+plt.ylabel("Unemployment Rate (%)")
+plt.xticks(rotation=45)
+plt.show()
+
+
+# Region wise unemployment
+region = df.groupby("Region")[
+    "Estimated Unemployment Rate (%)"
+].mean().sort_values()
+
+
+plt.figure(figsize=(12,8))
+region.plot(kind="bar")
+
+plt.title("Average Unemployment Rate by Region")
+plt.xlabel("Region")
+plt.ylabel("Unemployment Rate (%)")
+plt.xticks(rotation=90)
+plt.show()
+
+
+# Covid period analysis
+covid = df[
+    (df['Date'] >= '2020-03-01') &
+    (df['Date'] <= '2020-06-30')
+]
+
+print("Covid Period Data")
+print(covid)
+
+
+plt.figure(figsize=(10,5))
+sns.barplot(
+    x="Region",
+    y="Estimated Unemployment Rate (%)",
+    data=covid
+)
+
+plt.title("Covid Period Unemployment Rate")
+plt.xticks(rotation=90)
+plt.show()
